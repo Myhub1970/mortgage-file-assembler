@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>George Samson — Mortgage Broker</title>
+<meta name="description" content="George Samson — mortgage broker and builder of tools that make home financing faster and clearer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b0f19;--bg2:#111827;--card:#151c2c;--line:rgba(255,255,255,.08);
+  --text:#e9e6df;--muted:#8b93a7;--gold:#d4a843;--gold2:#e8bf6a;
+  --serif:'Cormorant Garamond',serif;--sans:'Syne',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--gold);color:var(--bg)}
+
+/* background glow that follows cursor */
+.glow{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(600px circle at var(--x,50%) var(--y,20%),rgba(212,168,67,.08),transparent 40%)}
+.grid-bg{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(ellipse at top,#000 20%,transparent 70%)}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:20px clamp(20px,5vw,64px);transition:background .3s,padding .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.scrolled{background:rgba(11,15,25,.8);backdrop-filter:blur(12px);padding-top:14px;padding-bottom:14px;border-color:var(--line)}
+.logo{font-family:var(--serif);font-size:1.5rem;font-weight:700;letter-spacing:.02em}
+.logo span{color:var(--gold)}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{font-size:.82rem;color:var(--muted);transition:color .2s;position:relative}
+.nav-links a::before{content:attr(data-n);font-family:var(--mono);color:var(--gold);margin-right:6px;font-size:.72rem}
+.nav-links a:hover,.nav-links a.active{color:var(--text)}
+.nav-cta{font-size:.8rem;font-weight:600;border:1px solid var(--gold);color:var(--gold);padding:8px 18px;border-radius:999px;transition:all .2s}
+.nav-cta:hover{background:var(--gold);color:var(--bg)}
+.burger{display:none;background:none;border:0;color:var(--text);cursor:pointer;width:32px;height:32px}
+
+main{position:relative;z-index:1}
+section{padding:120px clamp(20px,8vw,140px);max-width:1280px;margin:0 auto}
+
+/* hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:140px}
+.eyebrow{font-family:var(--mono);color:var(--gold);font-size:.85rem;margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(3rem,9vw,7.5rem);line-height:.95;letter-spacing:-.01em}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,4.5vw,3.6rem);color:var(--muted);line-height:1.1;margin-top:10px}
+.typed{color:var(--text);border-right:2px solid var(--gold);padding-right:4px;animation:blink 1s step-end infinite}
+@keyframes blink{50%{border-color:transparent}}
+.hero p{max-width:560px;color:var(--muted);margin-top:28px;font-size:1.05rem}
+.hero-actions{display:flex;gap:14px;margin-top:40px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:999px;font-weight:600;font-size:.9rem;transition:transform .2s,box-shadow .2s,background .2s}
+.btn-primary{background:var(--gold);color:var(--bg)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(212,168,67,.3)}
+.btn-ghost{border:1px solid var(--line);color:var(--text)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.scroll-hint{margin-top:80px;font-family:var(--mono);font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:12px;letter-spacing:.15em;text-transform:uppercase}
+.scroll-hint::before{content:'';width:48px;height:1px;background:var(--gold)}
+
+/* section headings */
+.sec-head{display:flex;align-items:center;gap:18px;margin-bottom:56px}
+.sec-head .num{font-family:var(--mono);color:var(--gold);font-size:1rem}
+.sec-head h3{font-family:var(--serif);font-size:clamp(2rem,4vw,2.8rem);font-weight:700;white-space:nowrap}
+.sec-head::after{content:'';flex:1;height:1px;background:var(--line);max-width:320px}
+
+/* about */
+.about{display:grid;grid-template-columns:1.4fr 1fr;gap:64px;align-items:start}
+.about p{color:var(--muted);margin-bottom:18px;font-size:1.02rem}
+.about p strong{color:var(--text);font-weight:600}
+.portrait{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#1f2937,#0f172a);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.portrait .initials{font-family:var(--serif);font-size:7rem;font-weight:700;color:var(--gold);opacity:.9}
+.portrait::after{content:'';position:absolute;inset:14px;border:1px solid rgba(212,168,67,.35);border-radius:10px;transition:inset .3s}
+.portrait:hover::after{inset:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:18px;background:rgba(255,255,255,.02)}
+.stat b{display:block;font-family:var(--serif);font-size:2rem;color:var(--gold);line-height:1}
+.stat span{font-size:.75rem;color:var(--muted)}
+
+/* services */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:30px;transition:transform .3s,border-color .3s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(212,168,67,.1),transparent 40%);opacity:0;transition:opacity .3s}
+.card:hover{transform:translateY(-6px);border-color:rgba(212,168,67,.4)}
+.card:hover::before{opacity:1}
+.card .ico{width:46px;height:46px;border-radius:10px;background:rgba(212,168,67,.12);display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.card .ico svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.7}
+.card h4{font-size:1.1rem;margin-bottom:10px}
+.card p{color:var(--muted);font-size:.92rem}
+
+/* projects */
+.project{display:grid;grid-template-columns:repeat(12,1fr);align-items:center;margin-bottom:100px;position:relative}
+.project:last-child{margin-bottom:0}
+.p-img{grid-column:1/8;grid-row:1;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2);aspect-ratio:16/10;position:relative}
+.p-info{grid-column:7/13;grid-row:1;text-align:right;z-index:2}
+.project.flip .p-img{grid-column:6/13}
+.project.flip .p-info{grid-column:1/7;text-align:left}
+.p-label{font-family:var(--mono);color:var(--gold);font-size:.78rem;margin-bottom:8px}
+.p-info h4{font-family:var(--serif);font-size:2rem;margin-bottom:18px}
+.p-desc{background:var(--card);border:1px solid var(--line);padding:24px;border-radius:12px;color:var(--muted);font-size:.93rem;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.tags{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;font-family:var(--mono);font-size:.75rem;color:var(--muted);justify-content:flex-end}
+.project.flip .tags{justify-content:flex-start}
+.p-link{display:inline-block;margin-top:16px;color:var(--gold);font-size:.88rem;font-weight:600}
+.p-link:hover{text-decoration:underline}
+/* mock screens */
+.mock{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;gap:10px;transition:transform .5s}
+.project:hover .mock{transform:scale(1.03)}
+.mock-bar{display:flex;gap:6px}
+.mock-bar i{width:9px;height:9px;border-radius:50%;background:#374151}
+.mock-bar i:first-child{background:#ef4444}.mock-bar i:nth-child(2){background:#f59e0b}.mock-bar i:nth-child(3){background:#22c55e}
+.mock-body{flex:1;display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.mock-col{background:rgba(255,255,255,.03);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ln{height:8px;border-radius:4px;background:rgba(255,255,255,.08)}
+.ln.g{background:rgba(212,168,67,.5)}
+.doc{flex:1;border-radius:6px;background:rgba(255,255,255,.05);border-left:3px solid var(--gold)}
+.bars{flex:1;display:flex;align-items:flex-end;gap:8px;padding-top:10px}
+.bars span{flex:1;background:linear-gradient(to top,rgba(212,168,67,.25),var(--gold));border-radius:4px 4px 0 0}
+
+/* experience timeline */
+.timeline{position:relative;padding-left:32px;border-left:1px solid var(--line)}
+.t-item{position:relative;margin-bottom:48px}
+.t-item:last-child{margin-bottom:0}
+.t-item::before{content:'';position:absolute;left:-38px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--gold)}
+.t-date{font-family:var(--mono);font-size:.78rem;color:var(--gold)}
+.t-item h4{font-size:1.2rem;margin:4px 0 2px}
+.t-item h5{font-weight:500;color:var(--muted);font-size:.92rem;margin-bottom:12px}
+.t-item ul{list-style:none;color:var(--muted);font-size:.93rem}
+.t-item li{padding-left:20px;position:relative;margin-bottom:6px}
+.t-item li::before{content:'▹';position:absolute;left:0;color:var(--gold)}
+
+/* contact */
+.contact{text-align:center;max-width:720px}
+.contact .eyebrow{justify-content:center}
+.contact h3{font-family:var(--serif);font-size:clamp(2.6rem,6vw,4.4rem);line-height:1.05;margin-bottom:20px}
+.contact p{color:var(--muted);margin-bottom:40px}
+.socials{display:flex;justify-content:center;gap:14px;margin-top:40px}
+.socials a{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.socials a:hover{border-color:var(--gold);transform:translateY(-3px)}
+.socials svg{width:18px;height:18px;fill:var(--muted)}
+.socials a:hover svg{fill:var(--gold)}
+footer{text-align:center;padding:40px 20px;font-family:var(--mono);font-size:.72rem;color:var(--muted);border-top:1px solid var(--line);position:relative;z-index:1}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+.hero .reveal{transition-delay:calc(var(--d,0)*120ms)}
+
+@media (max-width:900px){
+  .nav-links,.nav-cta{display:none}
+  .burger{display:block}
+  nav.open .nav-links{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:var(--bg2);padding:24px clamp(20px,5vw,64px);gap:20px;border-bottom:1px solid var(--line)}
+  .about{grid-template-columns:1fr}
+  .portrait{max-width:320px}
+  .project,.project.flip{display:block}
+  .p-img{margin-bottom:-40px;opacity:.6}
+  .p-info,.project.flip .p-info{text-align:left;position:relative}
+  .tags{justify-content:flex-start}
+  section{padding:90px 22px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="glow" id="glow"></div>
+
+<nav id="nav">
+  <a href="#top" class="logo">GS<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#about" data-n="01.">About</a></li>
+    <li><a href="#services" data-n="02.">Services</a></li>
+    <li><a href="#work" data-n="03.">Work</a></li>
+    <li><a href="#experience" data-n="04.">Experience</a></li>
+    <li><a href="#contact" data-n="05.">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Get in touch</a>
+  <button class="burger" id="burger" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+</nav>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow reveal" style="--d:0"><span class="dot"></span> Hi, my name is</div>
+    <h1 class="reveal" style="--d:1">George <em>Samson.</em></h1>
+    <h2 class="reveal" style="--d:2">I help people <span class="typed" id="typed">buy their first home.</span></h2>
+    <p class="reveal" style="--d:3">I'm a mortgage broker who builds tools to make financing faster and clearer. I find the right loan for each client, and I automate the paperwork so files close on time.</p>
+    <div class="hero-actions reveal" style="--d:4">
+      <a href="#work" class="btn btn-primary">View my work →</a>
+      <a href="#contact" class="btn btn-ghost">Start a conversation</a>
+    </div>
+    <div class="scroll-hint reveal" style="--d:5">Scroll to explore</div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="sec-head reveal"><span class="num">01.</span><h3>About me</h3></div>
+    <div class="about">
+      <div class="reveal">
+        <p>I'm a <strong>mortgage broker</strong> who works with first-time buyers, self-employed borrowers, and investors. My job is to compare lenders and turn a complicated process into a clear plan.</p>
+        <p>Along the way I started building my own software. That includes <strong>file assemblers</strong>, <strong>income-analysis workflows</strong>, and other small automations. They cut hours of manual document work from each file and help submissions get approved the first time.</p>
+        <p>When I'm not working on a loan file, you'll find me <strong>[add something personal here]</strong>.</p>
+        <div class="stats">
+          <div class="stat"><b data-count="0">—</b><span>Years in lending</span></div>
+          <div class="stat"><b data-count="0">—</b><span>Families helped</span></div>
+          <div class="stat"><b data-count="0">—</b><span>Lenders compared</span></div>
+        </div>
+      </div>
+      <div class="portrait reveal"><span class="initials">GS</span></div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="sec-head reveal"><span class="num">02.</span><h3>What I do</h3></div>
+    <div class="cards">
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg></div>
+        <h4>Home Purchase</h4>
+        <p>Pre-approvals and purchase financing for first-time and move-up buyers, with clear numbers from day one.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M5 15a8 8 0 0013.5 3M19 9A8 8 0 005.5 6"/></svg></div>
+        <h4>Refinancing</h4>
+        <p>Lower your rate, shorten your term, or tap your equity. I run the break-even math with you before you commit.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></div>
+        <h4>Self-Employed &amp; Alt Lending</h4>
+        <p>Bank-statement and non-traditional income programs for business owners whose tax returns don't show the full picture.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+        <h4>Investment Property</h4>
+        <p>Financing for rental and multi-unit properties, including DSCR-style programs built around the property's cash flow.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section id="work">
+    <div class="sec-head reveal"><span class="num">03.</span><h3>Things I've built</h3></div>
+
+    <div class="project reveal">
+      <div class="p-img">
+        <div class="mock">
+          <div class="mock-bar"><i></i><i></i><i></i></div>
+          <div class="mock-body">
+            <div class="mock-col"><div class="ln g" style="width:70%"></div><div class="ln"></div><div class="ln" style="width:80%"></div><div class="ln"></div><div class="ln" style="width:60%"></div><div class="ln"></div></div>
+            <div class="mock-col"><div class="doc"></div><div class="doc"></div><div class="doc" style="flex:.6"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="p-info">
+        <div class="p-label">Featured Project</div>
+        <h4>Mortgage File Assembler</h4>
+        <div class="p-desc">A browser-based tool that takes a pile of borrower documents (pay stubs, bank statements, IDs, disclosures), sorts them, and merges them into one lender-ready PDF package. Everything runs locally, so documents never leave the computer.</div>
+        <div class="tags"><span>JavaScript</span><span>pdf-lib</span><span>PDF.js</span><span>HTML/CSS</span></div>
+        <a class="p-link" href="index.html">Open the tool →</a>
+      </div>
+    </div>
+
+    <div class="project flip reveal">
+      <div class="p-img">
+        <div class="mock">
+          <div class="mock-bar"><i></i><i></i><i></i></div>
+          <div class="mock-body" style="grid-template-columns:1fr">
+            <div class="mock-col">
+              <div class="ln g" style="width:40%"></div>
+              <div class="bars"><span style="height:45%"></span><span style="height:70%"></span><span style="height:55%"></span><span style="height:85%"></span><span style="height:60%"></span><span style="height:95%"></span><span style="height:75%"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-info">
+        <div class="p-label">Workflow</div>
+        <h4>Bank Statement Income Analysis</h4>
+        <div class="p-desc">A repeatable workflow that turns months of business bank statements into a deposit-by-deposit income and expense breakdown and an underwriting summary. It's built for self-employed and alt-lending files.</div>
+        <div class="tags"><span>Automation</span><span>PDF parsing</span><span>Underwriting</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="sec-head reveal"><span class="num">04.</span><h3>Experience</h3></div>
+    <div class="timeline">
+      <div class="t-item reveal">
+        <div class="t-date">20XX — Present</div>
+        <h4>Mortgage Broker</h4>
+        <h5>[Company name] · [City, State]</h5>
+        <ul>
+          <li>Guide clients from pre-approval through closing across purchase, refinance, and alt-income programs.</li>
+          <li>Built in-house tools that automate file assembly and income analysis.</li>
+        </ul>
+      </div>
+      <div class="t-item reveal">
+        <div class="t-date">20XX — 20XX</div>
+        <h4>[Previous role]</h4>
+        <h5>[Company name]</h5>
+        <ul>
+          <li>[Key accomplishment]</li>
+          <li>[Key accomplishment]</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="contact">
+    <div class="eyebrow reveal">05. What's next?</div>
+    <h3 class="reveal">Let's get you <em style="color:var(--gold)">home.</em></h3>
+    <p class="reveal">Buying, refinancing, or just running numbers? My inbox is open. I'll get back to you within one business day.</p>
+    <a href="mailto:you@example.com" class="btn btn-primary reveal">Say hello →</a>
+    <div class="socials reveal">
+      <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z"/></svg></a>
+      <a href="#" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <a href="#" aria-label="Phone"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></a>
+    </div>
+  </section>
+</main>
+
+<footer>Designed &amp; built by George Samson · <span id="yr"></span> · NMLS #[your number]</footer>
+
+<script>
+// nav state
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30),{passive:true});
+document.getElementById('burger').onclick=()=>nav.classList.toggle('open');
+document.querySelectorAll('.nav-links a').forEach(a=>a.onclick=()=>nav.classList.remove('open'));
+
+// cursor glow + card spotlight
+const glow=document.getElementById('glow');
+addEventListener('pointermove',e=>{glow.style.setProperty('--x',e.clientX+'px');glow.style.setProperty('--y',e.clientY+'px')});
+document.querySelectorAll('.card').forEach(c=>c.addEventListener('pointermove',e=>{
+  const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}));
+
+// reveal on scroll + count-up
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;e.target.classList.add('in');io.unobserve(e.target);
+  e.target.querySelectorAll('[data-count]').forEach(el=>{
+    const end=+el.dataset.count;if(!end)return;let n=0;const step=Math.max(1,Math.ceil(end/40));
+    const t=setInterval(()=>{n=Math.min(end,n+step);el.textContent=n+'+';if(n>=end)clearInterval(t)},30)});
+}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// active nav link
+const links=[...document.querySelectorAll('.nav-links a')];
+const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>so.observe(s));
+
+// typewriter
+const phrases=['buy their first home.','refinance smarter.','get self-employed loans approved.','close on time.'];
+const typed=document.getElementById('typed');let pi=0,ci=phrases[0].length,del=true;
+function tick(){
+  const p=phrases[pi];
+  if(del){ci--;if(ci<=0){del=false;pi=(pi+1)%phrases.length}}
+  else{ci++;if(ci>=phrases[pi].length){del=true;typed.textContent=phrases[pi];return setTimeout(tick,2200)}}
+  typed.textContent=phrases[pi].slice(0,ci)||' ';
+  setTimeout(tick,del?35:70);
+}
+setTimeout(tick,2200);
+document.getElementById('yr').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
