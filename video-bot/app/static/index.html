@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0f19;--panel:#121929;--card:#172033;--line:rgba(255,255,255,.09);--text:#e9e6df;--muted:#8b93a7;
+  --gold:#d4a843;--gold2:#e8bf6a;--green:#4ade80;--red:#f87171;--blue:#60a5fa}
+body{font-family:'Syne',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 28px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-weight:700;font-size:1.15rem}.brand span{color:var(--gold)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:.72rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);display:flex;gap:6px;align-items:center}
+.chip i{width:7px;height:7px;border-radius:50%;background:#4b5563}
+.chip.on{color:var(--text)}.chip.on i{background:var(--green)}
+.chip a{color:var(--gold);text-decoration:none;font-weight:600}
+.banner{background:rgba(212,168,67,.12);color:var(--gold2);padding:10px 28px;font-size:.82rem;border-bottom:1px solid var(--line);display:none}
+main{max-width:1180px;margin:0 auto;padding:28px;display:grid;gap:28px}
+h2{font-size:1rem;margin-bottom:14px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.drop{border:2px dashed rgba(212,168,67,.4);border-radius:16px;padding:40px;text-align:center;background:var(--panel);cursor:pointer;transition:all .2s}
+.drop.over{border-color:var(--gold);background:rgba(212,168,67,.06)}
+.drop b{display:block;font-size:1.2rem;margin-bottom:6px}.drop p{color:var(--muted);font-size:.88rem}
+.opts{display:flex;gap:22px;flex-wrap:wrap;margin-top:16px;font-size:.88rem;color:var(--muted);justify-content:center}
+.opts label{display:flex;gap:7px;align-items:center;cursor:pointer}
+select,input,textarea{font:inherit;background:#0e1422;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input[type=checkbox]{accent-color:var(--gold);width:16px;height:16px}
+.progress{height:6px;border-radius:3px;background:#1f2937;margin-top:16px;overflow:hidden;display:none}
+.progress div{height:100%;width:0;background:var(--gold);transition:width .2s}
+.video{display:grid;grid-template-columns:270px 1fr;gap:24px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:20px}
+.player{aspect-ratio:9/16;background:#000;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.85rem;text-align:center;padding:10px}
+.player video{width:100%;height:100%;object-fit:contain}
+.vhead{display:flex;justify-content:space-between;gap:10px;align-items:start;margin-bottom:14px}
+.vname{font-weight:600;word-break:break-all}
+.badge{font-size:.7rem;padding:3px 9px;border-radius:999px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.b-processing,.b-publishing{background:rgba(96,165,250,.15);color:var(--blue)}
+.b-ready,.b-published{background:rgba(74,222,128,.13);color:var(--green)}
+.b-failed{background:rgba(248,113,113,.13);color:var(--red)}
+.b-scheduled{background:rgba(212,168,67,.15);color:var(--gold2)}
+.b-cancelled{background:#1f2937;color:var(--muted)}
+.err{color:var(--red);font-size:.82rem;margin:6px 0;white-space:pre-wrap}
+.tabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;color:var(--muted);padding:8px 14px;cursor:pointer;font:inherit;font-size:.85rem;border-bottom:2px solid transparent}
+.tabs button.act{color:var(--text);border-color:var(--gold)}
+.pane{display:none}.pane.act{display:block}
+.lines{display:grid;gap:6px;max-height:300px;overflow:auto;padding-right:6px}
+.lines input{width:100%}
+.form{display:grid;gap:10px}
+.form textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:.88rem}
+.btn{background:var(--gold);color:#111;border:0;border-radius:999px;padding:9px 20px;font:inherit;font-weight:600;font-size:.85rem;cursor:pointer}
+.btn:hover{background:var(--gold2)}.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:none;color:var(--muted);border:1px solid var(--line)}
+.btn.ghost:hover{color:var(--text);border-color:var(--muted)}
+.btn.sm{padding:4px 12px;font-size:.75rem}
+.posts{display:grid;gap:8px}
+.post{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-radius:10px;font-size:.85rem;flex-wrap:wrap}
+.post .when{color:var(--muted);font-size:.78rem}
+.muted{color:var(--muted);font-size:.85rem}
+.empty{text-align:center;color:var(--muted);padding:40px}
+@media(max-width:760px){.video{grid-template-columns:1fr}.player{max-width:260px;margin:0 auto}main{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Video<span>Bot</span></div>
+  <div class="chips" id="chips"></div>
+</header>
+<div class="banner" id="banner"></div>
+<main>
+  <section>
+    <h2>1 · Upload a video</h2>
+    <div class="drop" id="drop">
+      <b>Drop a video here or click to choose</b>
+      <p>MP4, MOV or WebM. It will be trimmed, made vertical, and captioned.</p>
+      <input type="file" id="file" accept="video/*" hidden>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="o-trim" checked> Trim silences</label>
+      <label><input type="checkbox" id="o-cap" checked> Burn in captions</label>
+      <label>Vertical 9:16 <select id="o-reframe"><option value="blur">Blurred background</option><option value="crop">Center crop</option></select></label>
+    </div>
+    <div class="progress" id="prog"><div></div></div>
+  </section>
+  <section>
+    <h2>2 · Review &amp; schedule</h2>
+    <div id="videos"><div class="empty">No videos yet.</div></div>
+  </section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const PLAT={youtube:'YouTube Shorts',instagram:'Instagram Reels',facebook:'Facebook Reels',tiktok:'TikTok'};
+let status={platforms:{}}, openTab={}, dirty=new Set();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(url,opts={})=>{const r=await fetch(url,opts);if(!r.ok){let m=r.statusText;try{m=(await r.json()).detail}catch{}throw new Error(m)}return r.json()};
+const fmt=iso=>new Date(iso).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
+
+async function loadStatus(){
+  status=await api('/api/status');
+  $('#chips').innerHTML=Object.entries(PLAT).map(([k,n])=>{
+    const on=status.platforms[k];
+    const link=!on&&status.can_connect[k]?` · <a href="/auth/${k}">Connect</a>`:'';
+    return `<span class="chip ${on?'on':''}"><i></i>${n}${link}</span>`}).join('');
+  const notes=[];
+  if(status.dry_run)notes.push('DRY RUN is on, so posts are logged but not actually published.');
+  if(!status.captions_ready)notes.push('OPENAI_API_KEY is not set, so captioning will fail. Untick "Burn in captions" or add the key.');
+  $('#banner').style.display=notes.length?'block':'none';$('#banner').textContent=notes.join('  ');
+}
+
+// upload
+const drop=$('#drop'),file=$('#file');
+drop.onclick=()=>file.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])upload(e.dataTransfer.files[0])};
+file.onchange=()=>file.files[0]&&upload(file.files[0]);
+function upload(f){
+  const fd=new FormData();fd.append('file',f);
+  fd.append('trim_silence',$('#o-trim').checked);fd.append('add_captions',$('#o-cap').checked);fd.append('reframe',$('#o-reframe').value);
+  const x=new XMLHttpRequest(),bar=$('#prog');bar.style.display='block';
+  x.upload.onprogress=e=>bar.firstElementChild.style.width=(e.loaded/e.total*100)+'%';
+  x.onload=()=>{bar.style.display='none';file.value='';if(x.status>=300)alert('Upload failed: '+x.responseText);refresh()};
+  x.onerror=()=>{bar.style.display='none';alert('Upload failed')};
+  x.open('POST','/api/videos');x.send(fd);
+}
+
+function defaultTime(){const d=new Date(Date.now()+3600e3);d.setMinutes(0,0,0);
+  return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}
+
+function videoCard(v){
+  const tab=openTab[v.id]||'schedule';
+  const ready=v.status==='ready';
+  const player=ready?`<video src="/media/${v.id}/final.mp4?t=${encodeURIComponent(v.stage+v.duration)}" controls playsinline preload="metadata"></video>`
+    :v.status==='failed'?'Processing failed':`Working…<br>${esc(v.stage)}`;
+  const posts=v.posts.map(p=>`<div class="post"><div><b>${PLAT[p.platform]}</b> <span class="badge b-${p.status}">${p.status}</span>
+      <div class="when">${p.status==='published'?'Posted':'Scheduled'} ${fmt(p.publish_at)}${p.remote_id?' · id '+esc(p.remote_id):''}</div>
+      ${p.error?`<div class="err">${esc(p.error)}</div>`:''}</div>
+      ${p.status==='scheduled'?`<button class="btn ghost sm" onclick="postAction(${p.id},'cancel')">Cancel</button>`:''}
+      ${p.status==='failed'?`<button class="btn ghost sm" onclick="postAction(${p.id},'retry')">Retry now</button>`:''}</div>`).join('');
+  const plats=Object.entries(PLAT).map(([k,n])=>`<label><input type="checkbox" name="plat" value="${k}" ${status.platforms[k]?'checked':''}> ${n}${status.platforms[k]?'':' <span class="muted">(not connected)</span>'}</label>`).join('');
+  return `<div class="video" data-id="${v.id}">
+    <div class="player">${player}</div>
+    <div>
+      <div class="vhead"><div><div class="vname">${esc(v.original_name)}</div>
+        <div class="muted">${fmt(v.created_at)}${v.duration?' · '+v.duration.toFixed(1)+'s after edit':''}</div></div>
+        <div style="display:flex;gap:8px;align-items:center"><span class="badge b-${v.status}">${v.status}</span>
+        <button class="btn ghost sm" onclick="delVideo('${v.id}')">Delete</button></div></div>
+      ${v.error?`<div class="err">${esc(v.error)}</div>`:''}
+      ${ready?`
+      <div class="tabs">
+        <button class="${tab==='schedule'?'act':''}" onclick="setTab('${v.id}','schedule')">Schedule post</button>
+        <button class="${tab==='captions'?'act':''}" onclick="setTab('${v.id}','captions')">Edit captions (${v.caption_lines.length})</button>
+        <button class="${tab==='posts'?'act':''}" onclick="setTab('${v.id}','posts')">Posts (${v.posts.length})</button>
+      </div>
+      <div class="pane ${tab==='schedule'?'act':''}"><div class="form">
+        <input class="f-title" placeholder="Title" maxlength="95">
+        <textarea class="f-desc" placeholder="Description and hashtags">${esc(v.transcript.slice(0,300))}</textarea>
+        <div class="row">${plats}</div>
+        <div class="row"><label><input type="radio" name="when-${v.id}" value="now"> Post now</label>
+          <label><input type="radio" name="when-${v.id}" value="later" checked> Schedule for</label>
+          <input type="datetime-local" class="f-time" value="${defaultTime()}"></div>
+        <div><button class="btn" onclick="schedule('${v.id}',this)">Schedule</button></div>
+      </div></div>
+      <div class="pane ${tab==='captions'?'act':''}">
+        ${v.caption_lines.length?`<p class="muted" style="margin-bottom:10px">Fix any wrong words, then re-render. Keep one phrase per box.</p>
+        <div class="lines">${v.caption_lines.map(l=>`<input value="${esc(l)}">`).join('')}</div>
+        <div style="margin-top:12px"><button class="btn" onclick="saveCaptions('${v.id}',this)">Re-render captions</button></div>`
+        :'<p class="muted">No captions for this video.</p>'}
+      </div>
+      <div class="pane ${tab==='posts'?'act':''}"><div class="posts">${posts||'<p class="muted">Not scheduled yet.</p>'}</div></div>`:''}
+    </div></div>`;
+}
+
+const cardJSON={};
+async function refresh(force){
+  const vids=await api('/api/videos');
+  const box=$('#videos');
+  if(!vids.length){box.innerHTML='<div class="empty">No videos yet.</div>';return schedulePoll(vids)}
+  box.querySelector('.empty')?.remove();
+  const ids=new Set(vids.map(v=>v.id));
+  box.querySelectorAll('.video').forEach(el=>{if(!ids.has(el.dataset.id)){el.remove();delete cardJSON[el.dataset.id]}});
+  let prev=null;
+  for(const v of vids){
+    const j=JSON.stringify(v);let el=box.querySelector(`.video[data-id="${v.id}"]`);
+    const editing=el&&(dirty.has(v.id)||el.contains(document.activeElement));
+    if(!el||(cardJSON[v.id]!==j&&(force===v.id||force===true||!editing))){
+      const t=document.createElement('div');t.innerHTML=videoCard(v);const n=t.firstElementChild;
+      n.querySelectorAll('input,textarea').forEach(x=>x.addEventListener('input',()=>dirty.add(v.id)));
+      if(el)el.replaceWith(n);else if(prev)prev.after(n);else box.prepend(n);
+      el=n;cardJSON[v.id]=j;
+    }
+    prev=el;
+  }
+  schedulePoll(vids);
+}
+let pollT;
+function schedulePoll(vids){clearTimeout(pollT);
+  const busy=vids.some(v=>v.status==='processing'||v.posts.some(p=>['scheduled','publishing'].includes(p.status)));
+  pollT=setTimeout(refresh,busy?3000:15000)}
+function setTab(id,t){openTab[id]=t;const card=document.querySelector(`.video[data-id="${id}"]`);
+  const names=['schedule','captions','posts'];
+  card.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('act',names[i]===t));
+  card.querySelectorAll('.pane').forEach((p,i)=>p.classList.toggle('act',names[i]===t))}
+
+async function schedule(id,btn){
+  const c=document.querySelector(`.video[data-id="${id}"]`);
+  const platforms=[...c.querySelectorAll('input[name=plat]:checked')].map(x=>x.value);
+  if(!platforms.length)return alert('Pick at least one platform');
+  const now=c.querySelector(`input[name="when-${id}"]:checked`).value==='now';
+  const t=c.querySelector('.f-time').value;
+  if(!now&&!t)return alert('Pick a date and time');
+  btn.disabled=true;
+  try{await api(`/api/videos/${id}/schedule`,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({platforms,title:c.querySelector('.f-title').value,description:c.querySelector('.f-desc').value,
+      publish_at:now?null:new Date(t).toISOString()})});
+    dirty.delete(id);openTab[id]='posts';refresh(id)}
+  catch(e){alert(e.message);btn.disabled=false}
+}
+async function saveCaptions(id,btn){
+  const lines=[...document.querySelectorAll(`.video[data-id="${id}"] .lines input`)].map(i=>i.value.trim());
+  btn.disabled=true;
+  try{await api(`/api/videos/${id}/captions`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines})});dirty.delete(id);refresh(id)}
+  catch(e){alert(e.message);btn.disabled=false}
+}
+async function postAction(pid,a){await api(`/api/posts/${pid}/${a}`,{method:'POST'});refresh(true)}
+async function delVideo(id){if(!confirm('Delete this video and any unpublished posts?'))return;
+  await api(`/api/videos/${id}`,{method:'DELETE'});dirty.delete(id);refresh(true)}
+
+loadStatus().then(()=>refresh(true));
+</script>
+</body>
+</html>
