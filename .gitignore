@@ -1,0 +1,12 @@
+# Build tooling
+web/node_modules/
+
+# Never commit client documents or outputs
+clients/
+client-files/
+*_out/
+*compliance-package*.pdf
+*renamed-files*.zip
+*_data.json
+.env
+.DS_Store

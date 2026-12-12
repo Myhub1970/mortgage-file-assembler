@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Everything loads from this site. The only outside host the page may talk to is the Claude API. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://api.anthropic.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Mortgage File Assembler – AI file prep</title>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="header">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">M</div>
+    <div>
+      <h1>Mortgage File Assembler</h1>
+      <p>AI file prep · Alberta &amp; Ontario</p>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge badge-green">Runs in your browser</span>
+    <span class="badge badge-gold">SIN redaction on</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="settings" aria-label="Settings">
+    <section>
+      <h2>Claude API</h2>
+      <label for="apiKey">API key</label>
+      <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+      <label class="check"><input id="rememberKey" type="checkbox"> Remember on this computer</label>
+      <p class="hint">Stays in this browser and goes only to the Claude API. Get a key at console.anthropic.com.</p>
+      <label for="model">Model</label>
+      <select id="model"></select>
+    </section>
+
+    <section>
+      <h2>Deal</h2>
+      <label for="price">Purchase price ($)</label>
+      <input id="price" type="number" min="0" step="1000" placeholder="e.g. 650000">
+      <label for="threshold">Flag deposits of at least ($)</label>
+      <input id="threshold" type="number" min="0" step="100" value="1000">
+      <label for="rentalPct">Rental add-back (%)</label>
+      <input id="rentalPct" type="number" min="0" max="100" step="5" value="50">
+      <fieldset>
+        <legend>Self-employed add-backs</legend>
+        <label class="check"><input id="abCca" type="checkbox" checked> CCA (T2125 line 9936)</label>
+        <label class="check"><input id="abHome" type="checkbox" checked> Business-use-of-home (9945)</label>
+        <label class="check"><input id="abRentalCca" type="checkbox"> Rental CCA (T776 9936)</label>
+      </fieldset>
+    </section>
+
+    <section>
+      <h2>Privacy</h2>
+      <label class="check"><input id="sendImages" type="checkbox" checked> Send scanned pages to Claude as images</label>
+      <p class="hint">Text pages have SINs removed before sending. Scanned images can’t be cleaned first; untick this to keep them on your computer (those pages then can’t be read).</p>
+      <label class="check"><input id="redactOut" type="checkbox" checked> Black out SINs in output files</label>
+      <button id="clearAll" class="btn btn-ghost" type="button">Clear all documents</button>
+    </section>
+  </aside>
+
+  <main class="main">
+    <section id="dropZone" class="drop" tabindex="0" aria-label="Add client documents">
+      <strong>Drop a client’s folder or files here</strong>
+      <span>PDF, JPG or PNG: NOAs, T4s, T1s, pay stubs, job letters, ROEs, bank statements, CRA records</span>
+      <div class="drop-actions">
+        <label class="btn">Choose files<input id="fileInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*" hidden></label>
+        <label class="btn btn-ghost">Choose folder<input id="folderInput" type="file" webkitdirectory multiple hidden></label>
+      </div>
+    </section>
+
+    <section class="toolbar" id="toolbar" hidden>
+      <span id="fileCount"></span>
+      <span id="costInfo" class="muted"></span>
+      <span class="spacer"></span>
+      <button id="processBtn" class="btn" type="button">Process files</button>
+    </section>
+
+    <div id="notice" class="notice" role="status" hidden></div>
+
+    <nav class="tabs" id="tabs" role="tablist" hidden>
+      <button role="tab" data-tab="docs" aria-selected="true">Documents</button>
+      <button role="tab" data-tab="income">Income</button>
+      <button role="tab" data-tab="dp">Down payment</button>
+      <button role="tab" data-tab="deposits">Deposits</button>
+      <button role="tab" data-tab="checklist">Checklist</button>
+      <button role="tab" data-tab="summary">Summary</button>
+    </nav>
+
+    <section id="panel-docs" class="panel"></section>
+    <section id="panel-income" class="panel" hidden></section>
+    <section id="panel-dp" class="panel" hidden></section>
+    <section id="panel-deposits" class="panel" hidden></section>
+    <section id="panel-checklist" class="panel" hidden></section>
+    <section id="panel-summary" class="panel" hidden></section>
+
+    <section class="downloads" id="downloads" hidden>
+      <button id="dlPdf" class="btn" type="button">Download compliance PDF</button>
+      <button id="dlZip" class="btn btn-ghost" type="button">Download renamed files (.zip)</button>
+      <button id="dlJson" class="btn btn-ghost" type="button">Download data (.json)</button>
+    </section>
+  </main>
+</div>
+
+<dialog id="preview">
+  <div class="preview-head">
+    <span id="previewTitle"></span>
+    <button id="previewClose" class="btn btn-ghost" type="button">Close</button>
+  </div>
+  <div class="preview-body"><canvas id="previewCanvas"></canvas><img id="previewImg" alt="" hidden></div>
+</dialog>
+</body>
+</html>

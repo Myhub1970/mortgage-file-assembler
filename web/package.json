@@ -1,0 +1,22 @@
+{
+  "name": "mortgage-file-assembler-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-only AI file prep for mortgage files. Builds into ../app for GitHub Pages.",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "fflate": "^0.8.4",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
